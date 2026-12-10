@@ -15,6 +15,12 @@
 !/audio_extractor_gui.py
 !/Launch_Extractor_GUI.bat
 !/rip.sh
+!/android/
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
 
 # Never commit cookies, even if one is added above by mistake.
 *cookie*.txt

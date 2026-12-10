@@ -1,3 +1,4 @@
 # Bash fails on CRLF line endings; keep shell scripts LF on checkout.
 *.sh text eol=lf
+gradlew text eol=lf
 *.bat text eol=crlf

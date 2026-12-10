@@ -83,6 +83,25 @@ To publish a release, attach the zip to a GitHub release:
 gh release create v<version> dist/Extractor-<version>-win64.zip --title "Extractor <version>" --notes "…"
 ```
 
+## Android app
+
+`android/` holds a phone version: paste a link, or share a video from the YouTube app to **Extractor**, and the MP3
+lands in `Music/Extractor`. yt-dlp, Python, QuickJS and FFmpeg come inside the app
+([youtubedl-android](https://github.com/JunkFood02/youtubedl-android)); it updates yt-dlp on each start.
+Needs Android 10+ on a 64-bit ARM phone.
+
+Install: copy the APK to the phone, open it, and allow installs from that app when Android asks. It isn't on Google
+Play (Play doesn't allow YouTube downloaders).
+
+Build (JDK 17 and the Android SDK with platform 35; `sdk.dir` in `android/local.properties`):
+
+```bash
+cd android
+gradlew assembleRelease
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`.
+
 ## Run from source
 
 Double-click `Launch_Extractor_GUI.bat`. It uses the `.venv` (native window) when it exists, otherwise plain Python,
