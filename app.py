@@ -41,7 +41,7 @@ from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-__version__ = "2.2.0"
+__version__ = "2.2.1"
 APP_NAME = "Extractor"
 
 
@@ -1715,7 +1715,12 @@ class App:
         self.window.events.shown += self._on_shown
         self.window.events.resized += self._on_resized
         self.hub.listeners.append(self._on_event)
-        webview.start(icon=str(ICON) if ICON.is_file() else None, private_mode=True)
+        try:
+            webview.start(icon=str(ICON) if ICON.is_file() else None, private_mode=True)
+        except Exception:  # noqa: BLE001 - e.g. no WebView2 or .NET: a browser app window still works
+            traceback.print_exc()
+            self.window = None
+            return False
         if self.window_size:
             self.store.update_prefs({"window": {**self.window_size, "maximized": self.window_maximized}})
         return True

@@ -139,6 +139,13 @@ def main() -> None:
     print(f"Building Extractor {version}…", flush=True)
     subprocess.run(args, check=True, cwd=ROOT)
     exe = DIST / "Extractor" / "Extractor.exe"
+    # Extract All marks every file of a downloaded zip as from the internet, and .NET then refuses
+    # to load pythonnet's Python.Runtime.dll, so the extracted exe crashed before its window opened.
+    exe.with_name("Extractor.exe.config").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<configuration><runtime><loadFromRemoteSources enabled="true"/></runtime></configuration>\n',
+        "utf-8",
+    )
     size = sum(p.stat().st_size for p in exe.parent.rglob("*") if p.is_file()) / 1_048_576
     print(f"\nBuilt {exe} ({size:.0f} MB with its support files).")
     archive = package(version)
