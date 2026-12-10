@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,16 +14,32 @@ android {
         applicationId = "io.github.youtubeaudioextractor"
         minSdk = 29 // Android 10+: saves into Music/ through MediaStore, no storage permission
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 20300 // 2.3.0; must grow with every release
+        versionName = "2.3.0" // same as the desktop app (app.py __version__)
         // shortcut: 64-bit ARM phones only (nearly every phone since 2019); add "armeabi-v7a" for older ones
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // The release key lives outside the repo: a properties file (storeFile, storePassword, keyAlias,
+    // keyPassword) named by the Gradle property extractor.signing, set in ~/.gradle/gradle.properties.
+    val releaseKey = providers.gradleProperty("extractor.signing").orNull?.let { path ->
+        Properties().apply { File(path).reader(Charsets.UTF_8).use(::load) }
+    }
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                storeFile = File(releaseKey.getProperty("storeFile"))
+                storePassword = releaseKey.getProperty("storePassword")
+                keyAlias = releaseKey.getProperty("keyAlias")
+                keyPassword = releaseKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // shortcut: signed with this PC's debug key; switch to a real release key before publishing builds
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key (anyone else's checkout) it still builds, signed with that PC's debug key.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

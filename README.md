@@ -14,9 +14,13 @@ turntable:
   play it or show it in its folder. If the window is in the background, its taskbar button flashes.
 
 It runs as a native Windows app (`Extractor.exe`) with its own icon, a dark title bar, a Start menu entry and an
-uninstaller in Settings > Apps.
+uninstaller in Settings > Apps. There is also an Android app: share a video from the YouTube app and get the MP3.
 
 ## Download
+
+Both apps are in the [latest release](https://github.com/40is40inos/youtube-audio-extractor/releases/latest).
+
+### Windows
 
 For Windows 10 and 11 (64-bit).
 
@@ -34,6 +38,21 @@ installing, run `Extractor\Extractor.exe` from the extracted folder.
 To remove it, use Settings > Apps > Installed apps > Extractor > Uninstall. That also deletes the downloaded tools;
 your music is never touched, and preferences stay in `%LOCALAPPDATA%\YouTubeAudioExtractor` (delete that folder to
 forget them).
+
+### Android
+
+For Android 10 or newer on a 64-bit phone.
+
+1. On the phone, open the [latest release](https://github.com/40is40inos/youtube-audio-extractor/releases/latest) in
+   Chrome and tap `Extractor-<version>-android.apk` under **Assets**. If Chrome warns about the file, choose
+   **Download anyway**, then **Open**.
+2. Allow installs from Chrome when Android asks, then tap **Install**. If Play Protect warns about an unknown app,
+   choose **More details > Install anyway**. It isn't on Google Play, which doesn't allow YouTube downloaders.
+3. Paste a link into Extractor, or in the YouTube app tap **Share > Extractor**. The MP3 is saved to `Music/Extractor`.
+
+yt-dlp, Python, QuickJS and FFmpeg come inside the app
+([youtubedl-android](https://github.com/JunkFood02/youtubedl-android)), and it updates yt-dlp each time it starts.
+Keep the app open while it downloads.
 
 ## Features
 
@@ -77,30 +96,28 @@ forget them).
 2. Double-click **Install Extractor.bat**. Installed from a checkout, the app keeps this folder as its home (the
    installer records it in `home.json` next to `Extractor.exe`). Run it again after rebuilding to update in place.
 
-To publish a release, attach the zip to a GitHub release:
+### Android app
 
-```bash
-gh release create v<version> dist/Extractor-<version>-win64.zip --title "Extractor <version>" --notes "…"
-```
-
-## Android app
-
-`android/` holds a phone version: paste a link, or share a video from the YouTube app to **Extractor**, and the MP3
-lands in `Music/Extractor`. yt-dlp, Python, QuickJS and FFmpeg come inside the app
-([youtubedl-android](https://github.com/JunkFood02/youtubedl-android)); it updates yt-dlp on each start.
-Needs Android 10+ on a 64-bit ARM phone.
-
-Install: copy the APK to the phone, open it, and allow installs from that app when Android asks. It isn't on Google
-Play (Play doesn't allow YouTube downloaders).
-
-Build (JDK 17 and the Android SDK with platform 35; `sdk.dir` in `android/local.properties`):
+`android/` is the phone app (Kotlin, Jetpack Compose). Build it with JDK 17 and the Android SDK (platform 35), with
+`sdk.dir` set in `android/local.properties`:
 
 ```bash
 cd android
 gradlew assembleRelease
 ```
 
-The APK is `android/app/build/outputs/apk/release/app-release.apk`.
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. Release builds are signed with the key described
+by the properties file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) that the Gradle property
+`extractor.signing` points to, kept outside the repo; without it they are signed with your debug key. Keep
+`versionName` in `android/app/build.gradle.kts` equal to `__version__` in `app.py`, and raise `versionCode` each release.
+
+### Publish a release
+
+Each release carries both apps under one version. Copy the APK into `dist` as `Extractor-<version>-android.apk`, then:
+
+```bash
+gh release create v<version> dist/Extractor-<version>-win64.zip dist/Extractor-<version>-android.apk --title "Extractor <version>" --notes "…"
+```
 
 ## Run from source
 
